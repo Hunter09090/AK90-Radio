@@ -15,22 +15,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Find and unpack source archive
-        run: |
-          ARCHIVE="$(find . -maxdepth 2 -type f -name 'AK90-Radio-v0.1.1-MobileBuild-Source.zip' -print -quit)"
-          if [ -z "$ARCHIVE" ]; then
-            echo "Source ZIP not found. Upload AK90-Radio-v0.1.1-MobileBuild-Source.zip to the repository root."
-            exit 1
-          fi
-          mkdir -p buildsrc
-          unzip -q "$ARCHIVE" -d buildsrc
-          PROJECT_DIR="$(find buildsrc -type f -name settings.gradle.kts -printf '%h\n' | head -n 1)"
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "settings.gradle.kts was not found in the source archive."
-            exit 1
-          fi
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -46,7 +30,6 @@ jobs:
         run: |
           yes | sdkmanager --licenses
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-          sdkmanager --list_installed
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -54,17 +37,15 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Build debug APK
-        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Verify APK
-        working-directory: ${{ env.PROJECT_DIR }}
         run: test -s app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: AK90-Radio-debug-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          name: AK90-Radio-v0.2.0-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
