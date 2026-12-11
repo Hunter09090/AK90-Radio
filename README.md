@@ -9,4 +9,5 @@ Mobile-first Android voice radio prototype.
 5. Extract the artifact ZIP and install `app-debug.apk`.
 
 The archive must contain the `AK90-Radio-Phase1/` project folder.
+The workflow installs Android platform 35 and Build Tools 35.0.0; it intentionally avoids the obsolete SDK package named `tools`.
 A green Actions run confirms compilation only; test on two physical phones before relying on audio communication.
