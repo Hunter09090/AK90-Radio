@@ -11,6 +11,7 @@
     <application
         android:allowBackup="false"
         android:label="AK90 Radio"
+        android:icon="@drawable/ak90_logo"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
         <activity
