@@ -86,7 +86,6 @@ class MainActivity : ComponentActivity() {
                 buildList {
                     if (Build.VERSION.SDK_INT >= 31) add(Manifest.permission.BLUETOOTH_CONNECT)
                     add(Manifest.permission.RECORD_AUDIO)
-                    if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
                 }.toTypedArray()
             }
             val permissionLauncher = rememberLauncherForActivityResult(
@@ -107,8 +106,15 @@ class MainActivity : ComponentActivity() {
             ) {
                 status = if (bluetoothAdapter.isEnabled) "Bluetooth is ready" else "Please turn Bluetooth on"
             }
+            val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { }
 
             LaunchedEffect(Unit) {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
                 hasPermissions = permissions.all {
                     ContextCompat.checkSelfPermission(this@MainActivity, it) == PackageManager.PERMISSION_GRANTED
                 }
@@ -340,7 +346,7 @@ class MainActivity : ComponentActivity() {
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("Permissions & device status", color = Ink, fontWeight = FontWeight.SemiBold)
-                                Text(if (hasPermissions) "Microphone, Bluetooth and notifications checked" else "Some permissions are not granted", color = SoftText, style = MaterialTheme.typography.bodySmall)
+                                Text(if (hasPermissions) "Microphone and Bluetooth ready • Notifications are optional" else "Microphone or Bluetooth permission is missing", color = SoftText, style = MaterialTheme.typography.bodySmall)
                             }
                             TextButton(onClick = { permissionLauncher.launch(permissions) }) { Text("REVIEW", color = GoldDark) }
                         }
